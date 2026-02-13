@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Kehamilan Pro - Maroon Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Palette Maroon & White Premium */
+            --primary: #800000;       /* Maroon Utama */
+            --primary-light: #A01919; /* Maroon Terang */
+            --accent: #D4AF37;        /* Emas Elegan */
+            --bg: #FCF8F8;            /* Putih Kemerahan sangat muda */
+            --card-bg: #FFFFFF;
+            --text-dark: #2D2D2D;
+            --text-muted: #666666;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #c0392b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: var(--bg);
+            background-image: radial-gradient(#eadbdb 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 30px 15px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 650px;
+            background: var(--card-bg);
+            border-top: 8px solid var(--primary);
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(128, 0, 0, 0.1);
+            padding: 40px;
+            position: relative;
+        }
+
+        /* Header Styles */
+        header {
+            text-align: center;
+            margin-bottom: 35px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            color: var(--primary);
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        p.subtitle {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        /* Form Styles */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 1rem;
+            background: #FAFAFA;
+            transition: all 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(128, 0, 0, 0.1);
+        }
+
+        .unit {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .btn-group {
+            display: grid;
+            grid-template-columns: 3fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        button.primary-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button.primary-btn:hover {
+            background-color: var(--primary-light);
+        }
+
+        button.reset-btn {
+            background-color: #f1f1f1;
+            color: #666;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        button.reset-btn:hover { background-color: #e0e0e0; }
+
+        /* Result Styles */
+        #resultSection {
+            display: none;
+            margin-top: 40px;
+            animation: fadeIn 0.6s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .info-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .mini-card {
+            background: #FFFBFB;
+            border: 1px solid #F0E0E0;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .mini-card label {
+            font-size: 0.7rem;
+            margin-bottom: 5px;
+            color: var(--text-muted);
+        }
+
+        .mini-card .value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* Status Banner */
+        .status-banner {
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            color: white;
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .status-banner::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(255,255,255,0.1);
+            pointer-events: none;
+        }
+
+        .status-banner h2 {
+            font-family: 'Playfair Display', serif;
+            margin-bottom: 5px;
+        }
+
+        .bg-normal { background: var(--success); }
+        .bg-warning { background: var(--warning); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+        .bg-danger { background: var(--danger); }
+
+        /* Visual Progress Bar */
+        .visual-meter {
+            margin: 30px 0;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 12px;
+        }
+
+        .meter-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .meter-track {
+            height: 12px;
+            background: #e0e0e0;
+            border-radius: 6px;
+            position: relative;
+            overflow: visible; /* Allow marker to pop out */
+        }
+
+        .meter-fill-ideal {
+            position: absolute;
+            height: 100%;
+            background: var(--success); /* Green zone */
+            opacity: 0.3;
+            /* width and left set by JS */
+        }
+
+        .meter-marker {
+            position: absolute;
+            width: 4px;
+            height: 20px;
+            background: var(--text-dark);
+            top: -4px;
+            transform: translateX(-50%);
+            z-index: 2;
+        }
+
+        .meter-marker::after {
+            content: '▼';
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 10px;
+            color: var(--text-dark);
+        }
+
+        /* Advice Section */
+        .advice-box {
+            border: 2px solid var(--primary);
+            border-radius: 10px;
+            padding: 20px;
+            background: #FFF5F5;
+        }
+
+        .advice-box h3 {
+            color: var(--primary);
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            border-bottom: 1px solid rgba(128,0,0,0.1);
+            padding-bottom: 10px;
+        }
+
+        .advice-box ul li {
+            margin-bottom: 8px;
+            padding-left: 20px;
+            position: relative;
+            list-style: none;
+            font-size: 0.95rem;
+        }
+
+        .advice-box ul li::before {
+            content: '•';
+            color: var(--primary);
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+
+        /* Footer & Print */
+        .tools-footer {
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .print-btn {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .print-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Responsive */
+        @media (max-width: 500px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .full-width { grid-column: span 1; }
+            .container { padding: 25px; }
+            h1 { font-size: 1.5rem; }
+        }
+
+        @media print {
+            body { background: white; padding: 0; }
+            .container { box-shadow: none; border: none; width: 100%; max-width: 100%; }
+            button { display: none; }
+            .input-wrapper input { border: none; padding: 0; background: transparent; font-weight: bold; }
+            .unit { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>KALKULATOR KENAIKAN BERAT BADAN IBU HAMIL</h1>
+        <p class="subtitle">Pantau kesehatan ibu dan janin dengan akurat & elegan</p>
+    </header>
+
+    <form id="calcForm">
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="weeks">Usia Kehamilan</label>
+                <div class="input-wrapper">
+                    <input type="number" id="weeks" min="1" max="42" placeholder="Ex: 24" required>
+                    <span class="unit">Minggu</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="height">Tinggi Badan</label>
+                <div class="input-wrapper">
+                    <input type="number" id="height" min="100" max="250" placeholder="Ex: 160" required>
+                    <span class="unit">cm</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="preWeight">BB Awal Hamil</label>
+                <div class="input-wrapper">
+                    <input type="number" id="preWeight" min="30" max="200" step="0.1" placeholder="Ex: 50" required>
+                    <span class="unit">kg</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="currWeight">BB Sekarang</label>
+                <div class="input-wrapper">
+                    <input type="number" id="currWeight" min="30" max="200" step="0.1" placeholder="Ex: 58" required>
+                    <span class="unit">kg</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button type="submit" class="primary-btn">Analisis Sekarang</button>
+            <button type="button" class="reset-btn" onclick="location.reload()">Reset</button>
+        </div>
+    </form>
+
+    <div id="resultSection">
+        
+        <div class="info-cards">
+            <div class="mini-card">
+                <label>IMT Awal</label>
+                <div class="value" id="bmiValue">-</div>
+                <div style="font-size:0.8rem; color:#888;" id="bmiCat">-</div>
+            </div>
+            <div class="mini-card">
+                <label>Trimester</label>
+                <div class="value" id="trimesterVal">-</div>
+                <div style="font-size:0.8rem; color:#888;">Minggu ke-<span id="displayWeek"></span></div>
+            </div>
+        </div>
+
+        <div id="statusBanner" class="status-banner">
+            <h2 id="statusTitle">Normal</h2>
+            <p id="statusDesc">Kenaikan berat badan Anda ideal.</p>
+        </div>
+
+        <div class="visual-meter">
+            <div style="text-align:center; margin-bottom:15px; font-weight:bold; color:var(--primary);">
+                Posisi Berat Badan Anda
+            </div>
+            <div class="meter-label">
+                <span id="labelMin">Min: 0kg</span>
+                <span id="labelMax">Max: 0kg</span>
+            </div>
+            <div class="meter-track">
+                <div id="meterIdealZone" class="meter-fill-ideal"></div>
+                <div id="meterMarker" class="meter-marker"></div>
+            </div>
+            <div style="text-align:center; font-size:0.8rem; margin-top:5px; color:#666;">
+                Area hijau adalah target ideal minggu ini.
+            </div>
+        </div>
+
+        <div class="mini-card" style="margin-bottom:20px; text-align:left;">
+            <label style="font-size:0.85rem; display:block; text-align:center; margin-bottom:10px; font-weight:bold; color:var(--text-dark);">TARGET TOTAL KEHAMILAN (40 MINGGU)</label>
+            <div style="display:flex; justify-content:space-between; border-top:1px solid #eee; padding-top:10px;">
+                <span>Total Kenaikan Ideal:</span>
+                <strong style="color:var(--primary);" id="totalGainRange">0 - 0 kg</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-top:5px;">
+                <span>Berat Akhir Ideal:</span>
+                <strong style="color:var(--primary);" id="totalEndWeight">0 - 0 kg</strong>
+            </div>
+        </div>
+
+        <div class="advice-box">
+            <h3>💡 Rekomendasi Ahli Gizi</h3>
+            <ul id="adviceList">
+                </ul>
+        </div>
+
+        <div class="tools-footer">
+            <button class="print-btn" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+            <p style="font-size:0.7rem; margin-top:15px; color:#aaa;">*Berdasarkan pedoman IOM 2009. Konsultasikan dengan dokter untuk kondisi medis tertentu.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('calcForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        // 1. Get Values
+        const weeks = parseFloat(document.getElementById('weeks').value);
+        const heightCm = parseFloat(document.getElementById('height').value);
+        const preWeight = parseFloat(document.getElementById('preWeight').value);
+        const currWeight = parseFloat(document.getElementById('currWeight').value);
+
+        // 2. Calculate BMI
+        const heightM = heightCm / 100;
+        const bmi = preWeight / (heightM * heightM);
+
+        // 3. IOM Guidelines Logic
+        let catName = '', minRate = 0, maxRate = 0, totalMin = 0, totalMax = 0;
+
+        if (bmi < 18.5) {
+            catName = 'Underweight'; minRate = 0.44; maxRate = 0.58; totalMin = 12.5; totalMax = 18;
+        } else if (bmi <= 24.9) {
+            catName = 'Normal'; minRate = 0.35; maxRate = 0.50; totalMin = 11.5; totalMax = 16;
+        } else if (bmi <= 29.9) {
+            catName = 'Overweight'; minRate = 0.23; maxRate = 0.33; totalMin = 7; totalMax = 11.5;
+        } else {
+            catName = 'Obesity'; minRate = 0.17; maxRate = 0.27; totalMin = 5; totalMax = 9;
+        }
+
+        // 4. Calculate Targets for Current Week
+        let minGainCur, maxGainCur;
+        if (weeks <= 13) {
+            minGainCur = (0.5 / 13) * weeks;
+            maxGainCur = (2.0 / 13) * weeks;
+        } else {
+            minGainCur = 0.5 + ((weeks - 13) * minRate);
+            maxGainCur = 2.0 + ((weeks - 13) * maxRate);
+        }
+
+        const minTargetW = preWeight + minGainCur;
+        const maxTargetW = preWeight + maxGainCur;
+
+        // 5. Determine Logic Status
+        let status, bgClass, msg;
+        const advice = [];
+
+        if (currWeight < minTargetW) {
+            status = 'BB Kurang'; bgClass = 'bg-warning';
+            msg = `Target minimal minggu ini: ${minTargetW.toFixed(1)} kg. Anda butuh booster nutrisi.`;
+            advice.push("Tambah porsi protein hewani (daging merah, ayam, telur).");
+            advice.push("Minum susu khusus ibu hamil 2x sehari.");
+            advice.push("Ngemil sehat padat kalori: Alpukat, Keju, Kacang-kacangan.");
+        } else if (currWeight > maxTargetW) {
+            status = 'BB Berlebih'; bgClass = 'bg-danger';
+            msg = `Target maksimal minggu ini: ${maxTargetW.toFixed(1)} kg. Perhatikan asupan gula & minyak.`;
+            advice.push("Ganti nasi putih dengan nasi merah atau jagung.");
+            advice.push("Hindari minuman manis kemasan, boba, atau sirup.");
+            advice.push("Perbanyak sayur rebus/kukus agar kenyang lebih lama.");
+            advice.push("Jalan santai pagi/sore selama 30 menit.");
+        } else {
+            status = 'BB Ideal'; bgClass = 'bg-normal';
+            msg = 'Hebat! Pertahankan pola makan sehat Anda.';
+            advice.push("Lanjutkan gizi seimbang (Karbo, Protein, Sayur, Buah).");
+            advice.push("Pastikan terhidrasi (minum air putih 2-3 liter/hari).");
+            advice.push("Konsumsi suplemen (Zat Besi, Asam Folat) sesuai anjuran dokter.");
+        }
+
+        // 6. UI Updates
+        // Basic Info
+        document.getElementById('bmiValue').innerText = bmi.toFixed(1);
+        document.getElementById('bmiCat').innerText = catName;
+        document.getElementById('displayWeek').innerText = weeks;
+        
+        // Trimester
+        let tri = 'Pertama';
+        if(weeks > 13 && weeks <= 27) tri = 'Kedua';
+        if(weeks > 27) tri = 'Ketiga';
+        document.getElementById('trimesterVal').innerText = tri;
+
+        // Status Banner
+        const banner = document.getElementById('statusBanner');
+        banner.className = 'status-banner ' + bgClass;
+        document.getElementById('statusTitle').innerText = status;
+        document.getElementById('statusDesc').innerText = msg;
+
+        // Visual Meter Logic
+        // We create a viewing window: MinTarget - 3kg to MaxTarget + 3kg to allow bar movement
+        const windowMin = minTargetW - 3;
+        const windowMax = maxTargetW + 3;
+        const totalRange = windowMax - windowMin;
+        
+        // Percent positions
+        const pMin = ((minTargetW - windowMin) / totalRange) * 100;
+        const pMax = ((maxTargetW - windowMin) / totalRange) * 100;
+        let pCurr = ((currWeight - windowMin) / totalRange) * 100;
+
+        // Clamp marker
+        if(pCurr < 0) pCurr = 0;
+        if(pCurr > 100) pCurr = 100;
+
+        document.getElementById('meterIdealZone').style.left = pMin + '%';
+        document.getElementById('meterIdealZone').style.width = (pMax - pMin) + '%';
+        document.getElementById('meterMarker').style.left = pCurr + '%';
+        
+        document.getElementById('labelMin').innerText = `Min: ${minTargetW.toFixed(1)}kg`;
+        document.getElementById('labelMax').innerText = `Max: ${maxTargetW.toFixed(1)}kg`;
+
+
+        // Total Prediction
+        document.getElementById('totalGainRange').innerText = `${totalMin} - ${totalMax} kg`;
+        const endMin = preWeight + totalMin;
+        const endMax = preWeight + totalMax;
+        document.getElementById('totalEndWeight').innerText = `${endMin.toFixed(1)} - ${endMax.toFixed(1)} kg`;
+
+        // Advice List
+        const ul = document.getElementById('adviceList');
+        ul.innerHTML = '';
+        advice.forEach(txt => {
+            const li = document.createElement('li');
+            li.innerText = txt;
+            ul.appendChild(li);
+        });
+
+        // Show Results
+        const res = document.getElementById('resultSection');
+        res.style.display = 'block';
+        res.scrollIntoView({behavior: 'smooth'});
+    });
+</script>
+
+</body>
+</html>
